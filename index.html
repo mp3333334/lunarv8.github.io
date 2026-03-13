@@ -1,0 +1,428 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<title>LUNAR V8 OMNIVERSE PRO</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#01010a;
+color:white;
+overflow:hidden;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+.loginbox{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:#0e0e15;
+padding:35px;
+border-radius:12px;
+width:330px;
+text-align:center;
+box-shadow:0 0 40px rgba(120,80,255,0.3);
+}
+
+input{
+width:90%;
+padding:10px;
+margin:8px;
+border:none;
+border-radius:6px;
+background:#1b1b2a;
+color:white;
+}
+
+button{
+padding:10px 15px;
+border:none;
+border-radius:6px;
+background:#6b5cff;
+cursor:pointer;
+color:white;
+font-weight:bold;
+}
+
+.hidden{
+display:none;
+}
+
+#dashboard{
+display:flex;
+height:100vh;
+}
+
+.sidebar{
+width:240px;
+background:#07070d;
+padding:20px;
+}
+
+.logo{
+font-size:22px;
+color:#6b5cff;
+margin-bottom:20px;
+}
+
+.sidebar button{
+width:100%;
+margin-bottom:10px;
+background:#141424;
+color:white;
+}
+
+.main{
+flex:1;
+padding:40px;
+overflow:auto;
+}
+
+.card{
+background:#141421;
+padding:20px;
+border-radius:10px;
+margin-bottom:15px;
+}
+
+#chatBox{
+height:200px;
+overflow:auto;
+background:#0f0f19;
+padding:10px;
+margin-bottom:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="cosmos"></canvas>
+
+<div id="loginbox" class="loginbox">
+
+<div id="login">
+
+<h2>🌌 LUNAR V8 OMNIVERSE</h2>
+
+<input id="loginUser" placeholder="Username">
+<input id="loginPass" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<p onclick="showSignup()" style="cursor:pointer;color:#6b5cff;">Create Account</p>
+
+</div>
+
+<div id="signup" class="hidden">
+
+<h2>Create Account</h2>
+
+<input id="newUser" placeholder="Username">
+<input id="newPass" type="password" placeholder="Password">
+
+<p style="font-size:12px;color:#aaa;">
+Password must contain:<br>
+• 5+ characters<br>
+• 1 capital letter<br>
+• 1 lowercase letter
+</p>
+
+<button onclick="signup()">Create</button>
+
+<p onclick="showLogin()" style="cursor:pointer;color:#6b5cff;">Back</p>
+
+</div>
+
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div class="sidebar">
+
+<div class="logo">🌌 OMNIVERSE</div>
+
+<button onclick="openTab('home')">Home</button>
+<button onclick="openTab('scripts')">Script Library</button>
+<button onclick="openTab('upload')">Upload Script</button>
+<button onclick="openTab('chat')">Chat</button>
+<button onclick="openTab('profile')">Profile</button>
+<button onclick="openTab('settings')">Settings</button>
+<button onclick="logout()">Logout</button>
+
+</div>
+
+<div class="main">
+
+<div id="home">
+
+<h1>Omniverse Core</h1>
+
+<div class="card">
+<p>LUNAR V8 OMNIVERSE PRO active.</p>
+</div>
+
+</div>
+
+<div id="scripts" class="hidden">
+
+<h1>Script Library</h1>
+
+<div id="scriptList"></div>
+
+</div>
+
+<div id="upload" class="hidden">
+
+<h1>Upload Script</h1>
+
+<input id="scriptName" placeholder="Script name">
+<input id="scriptCode" placeholder="Script code">
+
+<button onclick="addScript()">Upload</button>
+
+</div>
+
+<div id="chat" class="hidden">
+
+<h1>Chat</h1>
+
+<div id="chatBox"></div>
+
+<input id="chatInput" placeholder="Message">
+<button onclick="sendChat()">Send</button>
+
+</div>
+
+<div id="profile" class="hidden">
+
+<h1>Profile</h1>
+
+<div class="card">
+<p id="profileUser"></p>
+</div>
+
+</div>
+
+<div id="settings" class="hidden">
+
+<h1>Settings</h1>
+
+<div class="card">
+<p>More customization coming soon.</p>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let currentUser = ""
+
+/* TAB SYSTEM */
+
+function openTab(tab){
+
+let tabs=["home","scripts","upload","chat","profile","settings"]
+
+tabs.forEach(t=>{
+document.getElementById(t).classList.add("hidden")
+})
+
+document.getElementById(tab).classList.remove("hidden")
+
+}
+
+/* LOGIN UI */
+
+function showSignup(){
+login.classList.add("hidden")
+signup.classList.remove("hidden")
+}
+
+function showLogin(){
+signup.classList.add("hidden")
+login.classList.remove("hidden")
+}
+
+/* ACCOUNT */
+
+function signup(){
+
+let user=newUser.value
+let pass=newPass.value
+
+let capital=/[A-Z]/.test(pass)
+let lower=/[a-z]/.test(pass)
+
+if(pass.length<5){
+alert("Password must be 5+ characters")
+return
+}
+
+if(!capital || !lower){
+alert("Need capital + lowercase")
+return
+}
+
+localStorage.setItem(user,pass)
+
+alert("Account created")
+
+showLogin()
+
+}
+
+function login(){
+
+let user=loginUser.value
+let pass=loginPass.value
+
+let stored=localStorage.getItem(user)
+
+if(stored===pass){
+
+currentUser=user
+
+loginbox.classList.add("hidden")
+dashboard.classList.remove("hidden")
+
+profileUser.innerText="Username: "+user
+
+}else{
+
+alert("Wrong login")
+
+}
+
+}
+
+function logout(){
+location.reload()
+}
+
+/* SCRIPT SYSTEM */
+
+function addScript(){
+
+let name=scriptName.value
+let code=scriptCode.value
+
+if(!code.includes("loadstring")){
+alert("Script must contain 'loadstring'")
+return
+}
+
+let div=document.createElement("div")
+div.className="card"
+
+let deleteButton=""
+
+if(currentUser==="lunaradmin"){
+deleteButton="<button onclick='deleteScript(this)'>Delete Post</button>"
+}
+
+div.innerHTML=
+"<h3>"+name+"</h3>"+
+"<button onclick='copyScript(`"+code+"`)'>Copy Script</button>"+
+deleteButton
+
+scriptList.appendChild(div)
+
+}
+
+function deleteScript(button){
+
+if(currentUser!=="lunaradmin"){
+alert("Admin only command")
+return
+}
+
+button.parentElement.remove()
+
+}
+
+function copyScript(script){
+
+navigator.clipboard.writeText(script)
+alert("Script copied")
+
+}
+
+/* CHAT */
+
+function sendChat(){
+
+let msg=chatInput.value
+
+let p=document.createElement("p")
+p.innerText=currentUser+": "+msg
+
+chatBox.appendChild(p)
+
+chatInput.value=""
+
+}
+
+/* COSMIC BACKGROUND */
+
+const canvas=document.getElementById("cosmos")
+const ctx=canvas.getContext("2d")
+
+canvas.width=window.innerWidth
+canvas.height=window.innerHeight
+
+let stars=[]
+
+for(let i=0;i<250;i++){
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+size:Math.random()*2,
+speed:Math.random()*0.3
+})
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle="white"
+
+stars.forEach(s=>{
+
+ctx.fillRect(s.x,s.y,s.size,s.size)
+
+s.y+=s.speed
+
+if(s.y>canvas.height){
+s.y=0
+}
+
+})
+
+requestAnimationFrame(draw)
+
+}
+
+draw()
+
+</script>
+
+</body>
+</html>
+```
